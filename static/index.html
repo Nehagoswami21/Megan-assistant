@@ -206,17 +206,13 @@
       height: 26px;
       border-radius: 50%;
       background:
-        radial-gradient(circle at 35% 35%, var(--accent-2), transparent 65%),
-        radial-gradient(circle at 70% 70%, var(--accent), transparent 65%),
+        radial-gradient(circle at 25% 25%, var(--accent-2), transparent 65%),
+        radial-gradient(circle at 75% 75%, var(--accent), transparent 65%),
         linear-gradient(135deg, var(--accent), var(--accent-2));
-      background-size: 160% 160%;
-      box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 35%, transparent);
-      animation: orbBreathe 4s ease-in-out infinite, orbMesh 7s ease-in-out infinite alternate;
+      background-size: 140% 140%;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 32%, transparent);
+      animation: orbBreathe 4s ease-in-out infinite;
       flex-shrink: 0;
-    }
-    @keyframes orbMesh {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 100% 50%; }
     }
     .orb.lg { width: 46px; height: 46px; margin-bottom: 6px; }
     .orb.listening { animation: orbPulse 0.9s ease-in-out infinite; box-shadow: 0 0 22px #ef4444; }
@@ -368,7 +364,7 @@
       bottom: calc(18px + env(safe-area-inset-bottom));
       left: 0;
       right: 0;
-      padding: 0 20px;
+      padding: 0 24px;
       display: flex;
       justify-content: center;
       pointer-events: none;

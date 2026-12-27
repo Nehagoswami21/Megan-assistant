@@ -1,15 +1,7 @@
-# Python
 __pycache__/
-*.pyc
-
-# Virtual environments
+*.py[cod]
+.env
+temp.wav
+response.mp3
 .venv/
-env/
 venv/
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Model data or large logs
-*.log

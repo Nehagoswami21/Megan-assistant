@@ -7,7 +7,7 @@ import requests
 from user_profile import get_user_profile
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-CONFIDENCE_THRESHOLD = 0.45
+CONFIDENCE_THRESHOLD = 0.65
 
 try:
     model = joblib.load(os.path.join(BASE_DIR, "intent_model.pkl"))

@@ -25,7 +25,7 @@ def load_user_data():
 
     # Ensure required fields exist
     if "assistant_name" not in _user_data:
-        _user_data["assistant_name"] = "Nova"
+        _user_data["assistant_name"] = "Megan"
     if "creator_name" not in _user_data:
         _user_data["creator_name"] = "Neha Giri Goswami"
 

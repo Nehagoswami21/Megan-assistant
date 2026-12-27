@@ -536,15 +536,102 @@
     /* Floating Composer */
     .composer-wrap {
       position: absolute;
-      bottom: calc(18px + env(safe-area-inset-bottom));
+      bottom: calc(16px + env(safe-area-inset-bottom));
       left: 0;
       right: 0;
       padding: 0 24px;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
       pointer-events: none;
       z-index: 15;
     }
+    .composer-top {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .persona-bar {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--bg-composer);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .persona-pill {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s, color 0.2s;
+    }
+    .persona-pill.active {
+      background: var(--bg-user);
+      color: var(--text-user);
+    }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-composer);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .file-chip button {
+      background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px;
+    }
+    .mic-wave {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      padding: 8px 4px;
+      color: var(--accent);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .mic-wave.active { display: flex; }
+    .mic-wave span {
+      width: 3px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      animation: waveBar 0.8s ease-in-out infinite;
+    }
+    .mic-wave span:nth-child(2) { animation-delay: 0.15s; height: 18px; }
+    .mic-wave span:nth-child(3) { animation-delay: 0.3s; height: 10px; }
+    .mic-wave span:nth-child(4) { animation-delay: 0.45s; height: 16px; }
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.6; }
+      50% { transform: scaleY(1.1); opacity: 1; }
+    }
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--bg-pill);
+      font-size: 13px;
+    }
+    .task-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+    .task-item.done span { text-decoration: line-through; color: var(--text-muted); }
+    .task-del { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px; }
     .composer {
       pointer-events: auto;
       width: 100%;
@@ -688,10 +775,26 @@
       </main>
 
       <div class="composer-wrap">
+        <div class="composer-top">
+          <div class="persona-bar" id="personaBar">
+            <button type="button" class="persona-pill active" data-p="friendly" data-ph="Ask Megan anything...">Chat</button>
+            <button type="button" class="persona-pill" data-p="coder" data-ph="Ask a coding question or paste code...">Code</button>
+            <button type="button" class="persona-pill" data-p="study" data-ph="What topic would you like to study?">Study</button>
+          </div>
+          <div id="fileChipWrap"></div>
+        </div>
         <form id="chatForm" class="composer">
+          <input type="file" id="fileInput" accept=".txt,.md,.py,.js,.json,.csv" hidden />
+          <button type="button" id="attachBtn" class="circle-btn mic-btn" title="Attach file" aria-label="Attach file">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
           <button type="button" id="micBtn" class="circle-btn mic-btn" title="Speak" aria-label="Speak">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
           </button>
+          <div id="micWave" class="mic-wave">
+            <span></span><span></span><span></span><span></span>
+            <div style="margin-left:6px;">Listening...</div>
+          </div>
           <input id="msgInput" type="text" placeholder="Ask Megan anything..." autocomplete="off" />
           <button type="submit" id="sendBtn" class="circle-btn send-btn" title="Send" aria-label="Send">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
@@ -715,6 +818,7 @@
           <option value="friendly">Friendly</option>
           <option value="concise">Concise</option>
           <option value="coder">Coding Helper</option>
+          <option value="study">Study Tutor</option>
         </select>
       </label>
       <label>Voice <select id="prefVoice"></select></label>
@@ -732,6 +836,99 @@
     const micBtn = document.getElementById("micBtn");
     const ttsToggle = document.getElementById("ttsToggle");
     const handsFreeBtn = document.getElementById("handsFreeBtn");
+    // Persona Quick Switcher
+    const personaBar = document.getElementById("personaBar");
+    function syncPersonaBar(p) {
+      personaBar.querySelectorAll(".persona-pill").forEach(btn => {
+        const active = btn.dataset.p === p;
+        btn.classList.toggle("active", active);
+        if (active) msgInput.placeholder = btn.dataset.ph;
+      });
+    }
+    syncPersonaBar(prefPersona.value);
+    personaBar.querySelectorAll(".persona-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        prefPersona.value = btn.dataset.p;
+        localStorage.setItem("megan_persona", btn.dataset.p);
+        syncPersonaBar(btn.dataset.p);
+      });
+    });
+
+    // File Attach & Drag-and-Drop
+    const attachBtn = document.getElementById("attachBtn");
+    const fileInput = document.getElementById("fileInput");
+    const fileChipWrap = document.getElementById("fileChipWrap");
+    const micWave = document.getElementById("micWave");
+    let attachedFile = null;
+
+    function renderFileChip() {
+      fileChipWrap.innerHTML = attachedFile
+        ? `<div class="file-chip"><span>${escapeHtml(attachedFile.name)}</span><button type="button" id="clearFileBtn">✕</button></div>`
+        : "";
+      const clearBtn = document.getElementById("clearFileBtn");
+      if (clearBtn) clearBtn.addEventListener("click", () => { attachedFile = null; fileInput.value = ""; renderFileChip(); });
+    }
+    function handleFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        attachedFile = { name: file.name, content: String(reader.result).slice(0, 6000) };
+        renderFileChip();
+      };
+      reader.readAsText(file);
+    }
+    attachBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => handleFile(fileInput.files[0]));
+    chatForm.addEventListener("dragover", (e) => e.preventDefault());
+    chatForm.addEventListener("drop", (e) => { e.preventDefault(); handleFile(e.dataTransfer.files[0]); });
+
+    // Local Tasks / To-Do Intent
+    function getTasks() { return JSON.parse(localStorage.getItem("megan_tasks") || "[]"); }
+    function saveTasks(tasks) { localStorage.setItem("megan_tasks", JSON.stringify(tasks)); }
+    function renderTasksCard(bubble) {
+      const tasks = getTasks();
+      if (tasks.length === 0) {
+        bubble.innerHTML = `<div class="widget-card"><div class="weather-city">No tasks yet. Say "add task buy milk" to create one.</div></div>`;
+        return;
+      }
+      bubble.innerHTML = `<div class="widget-card"><strong style="font-size:13.5px;">Your Tasks</strong>${
+        tasks.map((t, i) => `
+          <div class="task-item ${t.done ? "done" : ""}">
+            <label><input type="checkbox" ${t.done ? "checked" : ""} data-idx="${i}"/><span>${escapeHtml(t.text)}</span></label>
+            <button class="task-del" data-del="${i}">✕</button>
+          </div>`).join("")
+      }</div>`;
+      bubble.querySelectorAll("input[type=checkbox]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const list = getTasks();
+          list[cb.dataset.idx].done = cb.checked;
+          saveTasks(list);
+          renderTasksCard(bubble);
+        });
+      });
+      bubble.querySelectorAll(".task-del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const list = getTasks();
+          list.splice(Number(btn.dataset.del), 1);
+          saveTasks(list);
+          renderTasksCard(bubble);
+        });
+      });
+    }
+    function tryHandleTask(text) {
+      const addM = text.match(/^(?:add\s+task|remind\s+me\s+to)\s+(.+)$/i);
+      if (addM) {
+        const list = getTasks();
+        list.push({ text: addM[1].trim(), done: false });
+        saveTasks(list);
+        return "TASK_CARD";
+      }
+      if (/^(?:show\s+tasks|my\s+tasks|tasks|to-?do\s+list)$/i.test(text.trim())) {
+        return "TASK_CARD";
+      }
+      return null;
+    }
+
     const themeBtn = document.getElementById("themeBtn");
     const themeLabel = document.getElementById("themeLabel");
     const exportBtn = document.getElementById("exportBtn");
@@ -1142,6 +1339,20 @@
         return;
       }
 
+      const taskAction = tryHandleTask(trimmed);
+      if (taskAction === "TASK_CARD") {
+        const bubble = appendMessageElement("assistant", "");
+        renderTasksCard(bubble);
+        session.messages.push({ role: "assistant", content: "Updated your task list." });
+        saveSessions();
+        return;
+      }
+
+      const payloadMessage = attachedFile
+        ? `[Attached file: ${attachedFile.name}]\n\`\`\`\n${attachedFile.content}\n\`\`\`\n\n${trimmed}`
+        : trimmed;
+      attachedFile = null; fileInput.value = ""; renderFileChip();
+
       orb.classList.add("thinking"); statusText.textContent = "Thinking";
       const typingRow = document.createElement("div");
       typingRow.className = "row assistant";
@@ -1154,7 +1365,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            message: trimmed,
+            message: payloadMessage,
             history: session.messages.slice(-10),
             persona: prefPersona.value,
             user_name: prefName.value.trim(),
@@ -1201,11 +1412,13 @@
       recognition.lang = "en-US"; recognition.interimResults = false;
       micBtn.addEventListener("click", () => {
         micBtn.classList.add("active"); orb.classList.add("listening"); statusText.textContent = "Listening";
+        msgInput.style.display = "none"; micWave.classList.add("active");
         recognition.start();
       });
       recognition.onresult = (e) => sendMessage(e.results[0][0].transcript);
       recognition.onend = () => {
         micBtn.classList.remove("active"); orb.classList.remove("listening");
+        msgInput.style.display = ""; micWave.classList.remove("active");
         if (statusText.textContent === "Listening") statusText.textContent = "Online";
       };
     } else {

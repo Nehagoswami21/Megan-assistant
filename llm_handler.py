@@ -1,13 +1,24 @@
 import os
 import requests
 
-SYSTEM_PROMPT = (
-    "You are Megan, a helpful, friendly, and concise AI assistant "
-    "created by Neha Giri Goswami. Answer clearly and naturally."
-)
+PERSONAS = {
+    "friendly": "You are Megan, a helpful, warm, and friendly AI assistant created by Neha Giri Goswami.",
+    "concise": "You are Megan, an ultra-concise AI assistant. Give direct, brief answers with minimal fluff.",
+    "coder": "You are Megan, an expert software engineering assistant. Give clear, accurate code and technical explanations.",
+}
 
 
-def _call_gemini(prompt: str, history: list[dict], api_key: str) -> str:
+def _build_system_prompt(persona: str = "friendly", user_name: str = "", home_city: str = "") -> str:
+    base = PERSONAS.get(persona, PERSONAS["friendly"])
+    extra = []
+    if user_name:
+        extra.append(f"The user's name is {user_name}.")
+    if home_city:
+        extra.append(f"The user's home city is {home_city}.")
+    return f"{base} {' '.join(extra)}".strip()
+
+
+def _call_gemini(prompt: str, history: list[dict], api_key: str, system_prompt: str) -> str:
     model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     contents = []
@@ -18,21 +29,17 @@ def _call_gemini(prompt: str, history: list[dict], api_key: str) -> str:
 
     resp = requests.post(
         url,
-        json={
-            "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-            "contents": contents,
-        },
+        json={"system_instruction": {"parts": [{"text": system_prompt}]}, "contents": contents},
         timeout=30,
     )
     resp.raise_for_status()
-    data = resp.json()
-    return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+    return resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
 
 
 def _call_openai_compatible(
-    prompt: str, history: list[dict], api_key: str, base_url: str, model: str
+    prompt: str, history: list[dict], api_key: str, base_url: str, model: str, system_prompt: str
 ) -> str:
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages = [{"role": "system", "content": system_prompt}]
     for msg in history[-10:]:
         messages.append({"role": msg.get("role", "user"), "content": msg.get("content", "")})
     messages.append({"role": "user", "content": prompt})
@@ -47,11 +54,11 @@ def _call_openai_compatible(
     return resp.json()["choices"][0]["message"]["content"].strip()
 
 
-def _call_ollama(prompt: str, history: list[dict]) -> str:
+def _call_ollama(prompt: str, history: list[dict], system_prompt: str) -> str:
     ollama_url = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
     ollama_model = os.getenv("OLLAMA_MODEL", "gemma:2b")
     context_lines = [f"{m.get('role', 'user')}: {m.get('content', '')}" for m in history[-6:]]
-    full_prompt = f"{SYSTEM_PROMPT}\n" + "\n".join(context_lines) + f"\nuser: {prompt}\nassistant:"
+    full_prompt = f"{system_prompt}\n" + "\n".join(context_lines) + f"\nuser: {prompt}\nassistant:"
 
     resp = requests.post(
         ollama_url,
@@ -62,44 +69,46 @@ def _call_ollama(prompt: str, history: list[dict]) -> str:
     return resp.json().get("response", "").strip()
 
 
-def get_llm_response(prompt: str, history: list[dict] | None = None) -> str:
+def get_llm_response(
+    prompt: str,
+    history: list[dict] | None = None,
+    persona: str = "friendly",
+    user_name: str = "",
+    home_city: str = "",
+) -> str:
     history = history or []
+    system_prompt = _build_system_prompt(persona, user_name, home_city)
 
-    gemini_key = os.getenv("GEMINI_API_KEY")
-    if gemini_key:
+    if gemini_key := os.getenv("GEMINI_API_KEY"):
         try:
-            return _call_gemini(prompt, history, gemini_key)
+            return _call_gemini(prompt, history, gemini_key, system_prompt)
         except Exception as e:
             return f"Error talking to Gemini: {e}"
 
-    groq_key = os.getenv("GROQ_API_KEY")
-    if groq_key:
+    if groq_key := os.getenv("GROQ_API_KEY"):
         try:
             return _call_openai_compatible(
-                prompt,
-                history,
-                groq_key,
+                prompt, history, groq_key,
                 "https://api.groq.com/openai/v1",
                 os.getenv("GROQ_MODEL", "llama-3.1-8b-instant"),
+                system_prompt,
             )
         except Exception as e:
             return f"Error talking to Groq: {e}"
 
-    openai_key = os.getenv("OPENAI_API_KEY")
-    if openai_key:
+    if openai_key := os.getenv("OPENAI_API_KEY"):
         try:
             return _call_openai_compatible(
-                prompt,
-                history,
-                openai_key,
+                prompt, history, openai_key,
                 "https://api.openai.com/v1",
                 os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+                system_prompt,
             )
         except Exception as e:
             return f"Error talking to OpenAI: {e}"
 
     try:
-        return _call_ollama(prompt, history)
+        return _call_ollama(prompt, history, system_prompt)
     except Exception:
         return (
             "I'm ready to help! For general AI answers, set GEMINI_API_KEY, "

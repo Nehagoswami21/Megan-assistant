@@ -206,12 +206,17 @@
       height: 26px;
       border-radius: 50%;
       background:
-        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.75), transparent 38%),
-        radial-gradient(circle at 70% 75%, var(--accent-2), transparent 55%),
+        radial-gradient(circle at 35% 35%, var(--accent-2), transparent 65%),
+        radial-gradient(circle at 70% 70%, var(--accent), transparent 65%),
         linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 0 6px rgba(255,255,255,0.35);
-      animation: orbBreathe 4s ease-in-out infinite;
+      background-size: 160% 160%;
+      box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 35%, transparent);
+      animation: orbBreathe 4s ease-in-out infinite, orbMesh 7s ease-in-out infinite alternate;
       flex-shrink: 0;
+    }
+    @keyframes orbMesh {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
     }
     .orb.lg { width: 46px; height: 46px; margin-bottom: 6px; }
     .orb.listening { animation: orbPulse 0.9s ease-in-out infinite; box-shadow: 0 0 22px #ef4444; }
@@ -285,7 +290,7 @@
       padding: 14px 16px;
       border-radius: 16px;
       border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 var(--border-highlight);
+      box-shadow: inset 0 1px 0 var(--border-highlight), 0 2px 12px rgba(0, 0, 0, 0.04);
       background: var(--bg-surface);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -359,7 +364,7 @@
 
     /* Floating Composer */
     .composer-wrap {
-      position: fixed;
+      position: absolute;
       bottom: calc(18px + env(safe-area-inset-bottom));
       left: 0;
       right: 0;
@@ -372,7 +377,8 @@
     .composer {
       pointer-events: auto;
       width: 100%;
-      max-width: 760px;
+      max-width: 720px;
+      margin: 0 auto;
       background: var(--bg-composer);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);

@@ -7,8 +7,8 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from commands import handle_command
-from llm_handler import get_llm_response
+from commands import handle_command, model as intent_model
+from llm_handler import PERSONAS, get_llm_response
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -42,6 +42,26 @@ class ChatResponse(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok", "assistant": "Megan"}
+
+
+@app.get("/api/status")
+def system_status():
+    providers = [
+        name
+        for name, env_var in (
+            ("gemini", "GEMINI_API_KEY"),
+            ("groq", "GROQ_API_KEY"),
+            ("openai", "OPENAI_API_KEY"),
+        )
+        if os.getenv(env_var)
+    ]
+    return {
+        "assistant": "Megan",
+        "version": app.version,
+        "intent_model_loaded": intent_model is not None,
+        "personas": list(PERSONAS.keys()),
+        "configured_providers": providers or ["ollama_or_fallback"],
+    }
 
 
 @app.get("/")

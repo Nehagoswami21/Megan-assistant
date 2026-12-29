@@ -20,8 +20,8 @@ def _build_system_prompt(persona: str = "friendly", user_name: str = "", home_ci
 
 
 def _call_gemini(prompt: str, history: list[dict], api_key: str, system_prompt: str) -> str:
-    model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     contents = []
     for msg in history[-10:]:
         role = "user" if msg.get("role") == "user" else "model"
@@ -30,6 +30,7 @@ def _call_gemini(prompt: str, history: list[dict], api_key: str, system_prompt: 
 
     resp = requests.post(
         url,
+        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
         json={"system_instruction": {"parts": [{"text": system_prompt}]}, "contents": contents},
         timeout=30,
     )

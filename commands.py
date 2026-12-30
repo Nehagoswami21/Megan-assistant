@@ -155,9 +155,21 @@ def handle_command(
             prediction = model.predict(X)[0]
 
         if prediction == "greet":
+            import random
             name = get_user_profile("assistant_name", "Megan")
-            hello = f"Hello {user_name}!" if user_name else "Hello!"
-            return f"{hello} I'm {name}. How can I help you today?"
+            if user_name:
+                greetings = [
+                    f"Hello {user_name}! I'm {name}. How can I help you today?",
+                    f"Hey {user_name}! What are we working on today?",
+                    f"Hi {user_name}! Ready whenever you are.",
+                ]
+            else:
+                greetings = [
+                    f"Hello! I'm {name}. How can I help you today?",
+                    f"Hey there! I'm {name}. What can I do for you?",
+                    f"Hi! I'm {name}. Ask me anything!",
+                ]
+            return random.choice(greetings)
 
         if prediction == "tell_time":
             now = datetime.datetime.now().strftime("%I:%M %p")
